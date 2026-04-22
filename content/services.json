@@ -1,0 +1,27 @@
+﻿[
+  {
+    "title": "Maatwerk kleding",
+    "description": "Van schets tot pasvorm: unieke kleding die jouw stijl en lichaam volgt.",
+    "priceNote": "Vanaf prijs op aanvraag.",
+    "orderIndex": 0
+  },
+  {
+    "title": "Reparaties en aanpassingen",
+    "description": "Nieuwe rits, andere lengte of herstelling? Ik fix het netjes en duurzaam.",
+    "priceNote": "Indicatie na korte intake.",
+    "orderIndex": 1
+  },
+  {
+    "title": "Upcycling en creatieve projecten",
+    "description": "Geef geliefde stukken een tweede leven met slimme snitten en details.",
+    "priceNote": "Prijs afhankelijk van materiaal en idee.",
+    "orderIndex": 2
+  },
+  {
+    "title": "Workshops en lessen",
+    "description": "Leer naaien, patroontekenen en afwerken in kleine, gezellige groepen.",
+    "priceNote": "Beschikbare data via DM.",
+    "orderIndex": 3
+  }
+]
+

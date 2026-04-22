@@ -1,0 +1,98 @@
+[
+  {
+    "slug": "linnen-zomerjurk",
+    "title": "Linnen zomerjurk",
+    "caption": "Luchtig maatwerk met een zachte, vrouwelijke snit.",
+    "description": "Een custom gemaakte jurk in Europees linnen. Ontworpen voor warme dagen, met fijne afwerking en een speelse ruglijn.",
+    "tags": ["maatwerk", "custom kleding"],
+    "imageUrl": "/portfolio/linnen-1.jpg",
+    "imageUrls": [
+      "/portfolio/linnen-1.jpg",
+      "/portfolio/linnen-2.jpg",
+      "/portfolio/linnen-3.jpg"
+    ],
+    "type": "image",
+    "source": "manual",
+    "featured": true
+  },
+  {
+    "slug": "vintage-trench-upcycle",
+    "title": "Vintage trench upcycle",
+    "caption": "Bestaand stuk, volledig opnieuw vormgegeven.",
+    "description": "Een vintage trenchcoat getransformeerd naar een kortere, modernere pasvorm met contrasterende stiksels.",
+    "tags": ["upcycle", "custom kleding"],
+    "imageUrl": "/portfolio/trench-1.jpg",
+    "imageUrls": [
+      "/portfolio/trench-1.jpg",
+      "/portfolio/trench-2.jpg",
+      "/portfolio/trench-3.jpg"
+    ],
+    "type": "image",
+    "source": "manual",
+    "featured": true
+  },
+  {
+    "slug": "theaterkostuum",
+    "title": "Theaterkostuum",
+    "caption": "Dramatische lijnen en rijke materialen.",
+    "description": "Kostuumontwerp en realisatie voor een lokale theaterproductie, inclusief accessoires en fitting.",
+    "tags": ["kostuum", "special project"],
+    "imageUrl": "/portfolio/theater-1.jpg",
+    "imageUrls": [
+      "/portfolio/theater-1.jpg",
+      "/portfolio/theater-2.jpg",
+      "/portfolio/theater-3.jpg"
+    ],
+    "type": "image",
+    "source": "manual",
+    "featured": false
+  },
+  {
+    "slug": "bruidskorset",
+    "title": "Bruidskorset",
+    "caption": "Precisie in elke naad.",
+    "description": "Een handgemaakt korset met baleinen en satijnen afwerking. Ontworpen voor een unieke trouwlook.",
+    "tags": ["maatwerk", "atelier"],
+    "imageUrl": "/portfolio/bruids-1.jpg",
+    "imageUrls": [
+      "/portfolio/bruids-1.jpg",
+      "/portfolio/bruids-2.jpg",
+      "/portfolio/bruids-3.jpg"
+    ],
+    "type": "image",
+    "source": "manual",
+    "featured": true
+  },
+  {
+    "slug": "denim-reparatie",
+    "title": "Denim reparatie",
+    "caption": "Onzichtbare hersteltechniek voor een tweede leven.",
+    "description": "Subtiele reparatie van gescheurde denim met verstevigde binnenlaag.",
+    "tags": ["reparatie", "repair"],
+    "imageUrl": "/portfolio/denim-1.jpg",
+    "imageUrls": [
+      "/portfolio/denim-1.jpg",
+      "/portfolio/denim-2.jpg",
+      "/portfolio/denim-3.jpg"
+    ],
+    "type": "image",
+    "source": "manual",
+    "featured": false
+  },
+  {
+    "slug": "workshop-patroontekenen",
+    "title": "Workshop patroontekenen",
+    "caption": "Van idee naar patroon in een middag.",
+    "description": "Hands-on workshop waarin deelnemers hun eigen patroon leren uittekenen en testen.",
+    "tags": ["workshop", "lessen"],
+    "imageUrl": "/portfolio/workshop-1.jpg",
+    "imageUrls": [
+      "/portfolio/workshop-1.jpg",
+      "/portfolio/workshop-2.jpg",
+      "/portfolio/workshop-3.jpg"
+    ],
+    "type": "image",
+    "source": "manual",
+    "featured": false
+  }
+]

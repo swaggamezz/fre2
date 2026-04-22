@@ -1,0 +1,169 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum InquiryStatus {
+  NEW
+  IN_PROGRESS
+  DONE
+}
+
+enum AppointmentStatus {
+  DRAFT
+  PROPOSED
+  CONFIRMED
+  CANCELLED
+}
+
+enum InquiryMessageType {
+  INTERNAL_NOTE
+  OUTBOUND_EMAIL
+  SYSTEM
+}
+
+model SiteSettings {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique
+  value     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Service {
+  id         Int           @id @default(autoincrement())
+  slug       String        @unique
+  title      String
+  intro      String
+  bodyMd     String
+  category   String
+  showOnHome Boolean       @default(false)
+  orderIndex Int           @default(0)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+  steps      ServiceStep[]
+}
+
+model ServiceStep {
+  id         Int      @id @default(autoincrement())
+  serviceId  Int
+  title      String
+  body       String
+  orderIndex Int      @default(0)
+  service    Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@index([serviceId, orderIndex])
+}
+
+model PriceGroup {
+  id         Int         @id @default(autoincrement())
+  name       String      @unique
+  orderIndex Int         @default(0)
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  items      PriceItem[]
+}
+
+model PriceItem {
+  id          Int       @id @default(autoincrement())
+  groupId     Int
+  description String
+  notes       String?
+  priceCents  Int
+  orderIndex  Int       @default(0)
+  active      Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  group       PriceGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@index([groupId, orderIndex])
+}
+
+model PortfolioItem {
+  id            Int              @id @default(autoincrement())
+  slug          String           @unique
+  title         String
+  caption       String?
+  descriptionMd String
+  categories    String[]         @default([])
+  tags          String[]         @default([])
+  featured      Boolean          @default(false)
+  date          DateTime         @default(now())
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  images        PortfolioImage[]
+
+  @@index([date])
+}
+
+model PortfolioImage {
+  id         Int           @id @default(autoincrement())
+  itemId      Int
+  url         String
+  alt         String
+  orderIndex  Int           @default(0)
+  createdAt   DateTime      @default(now())
+  item        PortfolioItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([itemId, orderIndex])
+}
+
+model Inquiry {
+  id            Int           @id @default(autoincrement())
+  createdAt     DateTime      @default(now())
+  name          String
+  email         String
+  phone         String?
+  serviceType   String
+  message       String
+  photoUrl      String?
+  preferredDate DateTime?
+  status        InquiryStatus @default(NEW)
+  internalNotes String?
+  messages      InquiryMessage[]
+  appointments  AppointmentDraft[]
+
+  @@index([status, createdAt])
+}
+
+model InquiryMessage {
+  id        Int               @id @default(autoincrement())
+  inquiryId Int
+  type      InquiryMessageType
+  subject   String?
+  body      String
+  createdAt DateTime          @default(now())
+  inquiry   Inquiry           @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+
+  @@index([inquiryId, createdAt])
+}
+
+model AppointmentDraft {
+  id           Int               @id @default(autoincrement())
+  inquiryId    Int?
+  proposedDate DateTime?
+  location     String            @default("op locatie")
+  status       AppointmentStatus @default(DRAFT)
+  notes        String?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  inquiry      Inquiry?          @relation(fields: [inquiryId], references: [id], onDelete: SetNull)
+
+  @@index([status, proposedDate])
+}
+
+model OAuthToken {
+  id                    Int      @id @default(autoincrement())
+  provider              String   @unique
+  encryptedAccessToken  String
+  encryptedRefreshToken String?
+  expiresAt             DateTime?
+  scope                 String?
+  tokenType             String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}

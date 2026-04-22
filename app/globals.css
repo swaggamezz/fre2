@@ -1,0 +1,40 @@
+﻿@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --brand: #1f8a5b;
+  --brand-dark: #0f5a3a;
+  --accent: #b7f7d0;
+  --ink: #0f1a14;
+  --sand: #f7f5f1;
+  --mist: #eef4ef;
+}
+
+* {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--sand);
+  color: var(--ink);
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--brand-dark);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
