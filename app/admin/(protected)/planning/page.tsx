@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { AppointmentStatus } from "@prisma/client";
 
 import {
+  createAppointmentDraftAction,
   createGoogleCalendarEventAction,
   deleteAppointmentDraftAction,
   sendInquiryCustomerEmailAction,
@@ -34,6 +35,11 @@ const planningStatusLabels: Record<AppointmentStatus, string> = {
 async function updateAppointmentDraftFormAction(formData: FormData) {
   "use server";
   await updateAppointmentDraftAction(null, formData);
+}
+
+async function createAppointmentDraftFormAction(formData: FormData) {
+  "use server";
+  await createAppointmentDraftAction(null, formData);
 }
 
 async function createGoogleCalendarEventFormAction(formData: FormData) {
@@ -202,9 +208,32 @@ export default async function AdminPlanningPage({
 
       <div className="grid gap-6 xl:grid-cols-[360px_1fr]">
         <aside className="space-y-3">
+          <section className="rounded-3xl border border-brand/10 bg-gradient-to-br from-accent/35 via-white to-sand/50 p-4 shadow-card">
+            <p className="text-xs uppercase tracking-[0.3em] text-black/40">Nieuwe afspraak</p>
+            <h2 className="mt-2 font-serif text-2xl text-brand-dark">Los item toevoegen</h2>
+            <p className="mt-2 text-sm text-black/60">
+              Voeg hier een losse afspraak toe die niet uit een aanvraag komt.
+            </p>
+            <form action={createAppointmentDraftFormAction} className="mt-4 space-y-3">
+              <Input name="title" placeholder="Bijv. Stoffen ophalen of intake Breda" required />
+              <Input name="proposedDate" type="datetime-local" />
+              <Input name="location" defaultValue="op locatie" required />
+              <Textarea
+                name="notes"
+                placeholder="Notities, adres, wat er meegenomen moet worden..."
+                className="min-h-[96px]"
+              />
+              <Button type="submit" className="w-full">
+                Afspraak toevoegen
+              </Button>
+            </form>
+          </section>
+
           {drafts.map((draft) => {
             const href = buildPlanningHref(currentFilters, { id: draft.id });
             const isActive = selectedDraft?.id === draft.id;
+            const displayTitle = draft.inquiry?.name ?? draft.title ?? "Losse planning";
+            const displaySubtitle = draft.inquiry?.serviceType ?? draft.title ?? "Losse afspraak";
             return (
               <Link
                 key={draft.id}
@@ -214,16 +243,12 @@ export default async function AdminPlanningPage({
                 }`}
               >
                 <div className="flex items-center justify-between gap-3">
-                  <p className="font-semibold text-brand-dark">
-                    {draft.inquiry?.name ?? "Losse planning"}
-                  </p>
+                  <p className="font-semibold text-brand-dark">{displayTitle}</p>
                   <span className="rounded-full bg-accent/60 px-2 py-1 text-[11px] font-semibold text-brand-dark">
                     {planningStatusLabels[draft.status]}
                   </span>
                 </div>
-                <p className="mt-1 text-sm text-black/60">
-                  {draft.inquiry?.serviceType ?? "Geen gekoppelde dienst"}
-                </p>
+                <p className="mt-1 text-sm text-black/60">{displaySubtitle}</p>
                 <p className="mt-1 text-xs text-black/50">
                   {draft.proposedDate
                     ? draft.proposedDate.toLocaleString("nl-NL")
@@ -247,16 +272,18 @@ export default async function AdminPlanningPage({
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="font-serif text-3xl text-brand-dark">
-                    {selectedDraft.inquiry?.name ?? "Losse planning"}
+                    {selectedDraft.inquiry?.name ?? selectedDraft.title ?? "Losse planning"}
                   </h2>
                   <p className="text-sm text-black/60">
-                    {selectedDraft.inquiry?.serviceType ?? "Geen gekoppelde dienst"}
+                    {selectedDraft.inquiry?.serviceType ?? "Losse afspraak / intern planningitem"}
                   </p>
                   {selectedDraft.inquiry ? (
                     <p className="text-sm text-black/60">
                       {selectedDraft.inquiry.email}
                       {selectedDraft.inquiry.phone ? ` | ${selectedDraft.inquiry.phone}` : ""}
                     </p>
+                  ) : selectedDraft.title ? (
+                    <p className="text-sm text-black/60">{selectedDraft.title}</p>
                   ) : null}
                 </div>
                 <span className="rounded-full bg-accent/60 px-3 py-1 text-xs font-semibold text-brand-dark">
@@ -270,7 +297,9 @@ export default async function AdminPlanningPage({
                     Aanvraag details
                   </p>
                   <p className="whitespace-pre-line rounded-2xl border border-black/10 bg-sand/40 p-4 text-sm text-black/80">
-                    {selectedDraft.inquiry?.message ?? "Geen gekoppelde aanvraagtekst."}
+                    {selectedDraft.inquiry?.message ??
+                      selectedDraft.notes ??
+                      "Geen gekoppelde aanvraagtekst."}
                   </p>
                   {selectedDraft.inquiry ? (
                     <Button asChild size="sm" variant="outline">
@@ -311,6 +340,11 @@ export default async function AdminPlanningPage({
                   <input type="hidden" name="appointmentId" value={selectedDraft.id} />
                   <div className="grid gap-3 md:grid-cols-3">
                     <Input
+                      name="title"
+                      defaultValue={selectedDraft.title ?? ""}
+                      placeholder="Titel van afspraak"
+                    />
+                    <Input
                       name="proposedDate"
                       type="datetime-local"
                       defaultValue={
@@ -320,6 +354,8 @@ export default async function AdminPlanningPage({
                       }
                     />
                     <Input name="location" defaultValue={selectedDraft.location} required />
+                  </div>
+                  <div className="grid gap-3 md:grid-cols-1">
                     <select
                       name="status"
                       defaultValue={selectedDraft.status}

@@ -264,17 +264,28 @@ export const mailSettingsSchema = z.object({
 });
 
 export const appointmentDraftSchema = z.object({
-  inquiryId: z.coerce.number().int().positive(),
-  proposedDate: z.string().optional(),
+  inquiryId: z
+    .preprocess((value) => (value === null || value === undefined || value === "" ? undefined : value), z.coerce.number().int().positive().optional()),
+  title: z.preprocess((value) => (value ?? "").toString().trim(), z.string().optional()),
+  proposedDate: z.preprocess((value) => (value ?? "").toString().trim(), z.string().optional()),
   location: z.string().min(2),
-  notes: z.string().optional()
+  notes: z.preprocess((value) => (value ?? "").toString().trim(), z.string().optional())
+}).superRefine((value, ctx) => {
+  if (!value.inquiryId && !value.title) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["title"],
+      message: "Geef een titel op voor een losse afspraak."
+    });
+  }
 });
 
 export const appointmentUpdateSchema = z.object({
   appointmentId: z.coerce.number().int().positive(),
-  proposedDate: z.string().optional(),
+  title: z.preprocess((value) => (value ?? "").toString().trim(), z.string().optional()),
+  proposedDate: z.preprocess((value) => (value ?? "").toString().trim(), z.string().optional()),
   location: z.string().min(2),
-  notes: z.string().optional(),
+  notes: z.preprocess((value) => (value ?? "").toString().trim(), z.string().optional()),
   status: z.nativeEnum(AppointmentStatus)
 });
 

@@ -65,6 +65,7 @@ async function upsertAppointmentForInquiry(input: {
   proposedDate?: string;
   location: string;
   notes?: string;
+  title?: string;
   status: AppointmentStatus;
 }) {
   const existing = await prisma.appointmentDraft.findFirst({
@@ -79,6 +80,7 @@ async function upsertAppointmentForInquiry(input: {
     const updated = await prisma.appointmentDraft.update({
       where: { id: existing.id },
       data: {
+        title: input.title?.trim() || null,
         proposedDate,
         location: input.location,
         notes,
@@ -92,6 +94,7 @@ async function upsertAppointmentForInquiry(input: {
   const created = await prisma.appointmentDraft.create({
     data: {
       inquiryId: input.inquiryId,
+      title: input.title?.trim() || null,
       proposedDate,
       location: input.location,
       notes,
@@ -1373,6 +1376,7 @@ export async function createAppointmentDraftAction(
 
   const parsed = appointmentDraftSchema.safeParse({
     inquiryId: formData.get("inquiryId"),
+    title: formData.get("title"),
     proposedDate: formData.get("proposedDate"),
     location: formData.get("location"),
     notes: formData.get("notes")
@@ -1382,42 +1386,60 @@ export async function createAppointmentDraftAction(
     return fail(parsed.error.errors[0]?.message ?? "Ongeldige planning invoer.");
   }
 
-  const inquiry = await prisma.inquiry.findUnique({ where: { id: parsed.data.inquiryId } });
-  if (!inquiry) {
-    return fail("Aanvraag niet gevonden.");
+  if (parsed.data.inquiryId) {
+    const inquiryId = parsed.data.inquiryId;
+    const inquiry = await prisma.inquiry.findUnique({ where: { id: inquiryId } });
+    if (!inquiry) {
+      return fail("Aanvraag niet gevonden.");
+    }
+
+    const { created } = await upsertAppointmentForInquiry({
+      inquiryId,
+      title: parsed.data.title,
+      proposedDate: parsed.data.proposedDate,
+      location: parsed.data.location,
+      notes: parsed.data.notes,
+      status: AppointmentStatus.DRAFT
+    });
+
+    await prisma.$transaction(async (tx) => {
+      await tx.inquiry.update({
+        where: { id: inquiryId },
+        data: { status: InquiryStatus.IN_PROGRESS }
+      });
+
+      await tx.inquiryMessage.create({
+        data: {
+          inquiryId,
+          type: InquiryMessageType.SYSTEM,
+          subject: created ? "Planning item aangemaakt" : "Planning item bijgewerkt",
+          body: created
+            ? "Aanvraag is toegevoegd aan planning."
+            : "Bestaand planning-item is bijgewerkt."
+        }
+      });
+    });
+
+    revalidatePath("/admin/planning");
+    revalidatePath("/admin/aanvragen");
+    revalidatePath("/admin");
+
+    return ok(created ? "Planningitem aangemaakt." : "Bestaand planningitem bijgewerkt.");
   }
 
-  const { created } = await upsertAppointmentForInquiry({
-    inquiryId: parsed.data.inquiryId,
-    proposedDate: parsed.data.proposedDate,
-    location: parsed.data.location,
-    notes: parsed.data.notes,
-    status: AppointmentStatus.DRAFT
-  });
-
-  await prisma.$transaction(async (tx) => {
-    await tx.inquiry.update({
-      where: { id: parsed.data.inquiryId },
-      data: { status: InquiryStatus.IN_PROGRESS }
-    });
-
-    await tx.inquiryMessage.create({
-      data: {
-        inquiryId: parsed.data.inquiryId,
-        type: InquiryMessageType.SYSTEM,
-        subject: created ? "Planning item aangemaakt" : "Planning item bijgewerkt",
-        body: created
-          ? "Aanvraag is toegevoegd aan planning."
-          : "Bestaand planning-item is bijgewerkt."
-      }
-    });
+  await prisma.appointmentDraft.create({
+    data: {
+      title: parsed.data.title?.trim() || "Losse afspraak",
+      proposedDate: parsed.data.proposedDate ? new Date(parsed.data.proposedDate) : null,
+      location: parsed.data.location,
+      notes: parsed.data.notes?.trim() || null,
+      status: AppointmentStatus.DRAFT
+    }
   });
 
   revalidatePath("/admin/planning");
-  revalidatePath("/admin/aanvragen");
   revalidatePath("/admin");
-
-  return ok(created ? "Planningitem aangemaakt." : "Bestaand planningitem bijgewerkt.");
+  return ok("Losse afspraak aangemaakt.");
 }
 
 export async function updateAppointmentDraftAction(
@@ -1428,6 +1450,7 @@ export async function updateAppointmentDraftAction(
 
   const parsed = appointmentUpdateSchema.safeParse({
     appointmentId: formData.get("appointmentId"),
+    title: formData.get("title"),
     proposedDate: formData.get("proposedDate"),
     location: formData.get("location"),
     notes: formData.get("notes"),
@@ -1441,6 +1464,7 @@ export async function updateAppointmentDraftAction(
   await prisma.appointmentDraft.update({
     where: { id: parsed.data.appointmentId },
     data: {
+      title: parsed.data.title?.trim() || null,
       proposedDate: parsed.data.proposedDate ? new Date(parsed.data.proposedDate) : null,
       location: parsed.data.location,
       notes: parsed.data.notes,
@@ -1563,7 +1587,7 @@ export async function createGoogleCalendarEventAction(
   const result = await createGoogleCalendarEvent({
     summary: appointment.inquiry
       ? `Fern Fashion - ${appointment.inquiry.serviceType} (${appointment.inquiry.name})`
-      : "Fern Fashion afspraak",
+      : appointment.title?.trim() || "Fern Fashion afspraak",
     description: appointment.notes ?? appointment.inquiry?.message ?? "",
     startIso: appointment.proposedDate.toISOString(),
     location: appointment.location

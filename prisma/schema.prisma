@@ -145,6 +145,7 @@ model InquiryMessage {
 model AppointmentDraft {
   id           Int               @id @default(autoincrement())
   inquiryId    Int?
+  title        String?
   proposedDate DateTime?
   location     String            @default("op locatie")
   status       AppointmentStatus @default(DRAFT)

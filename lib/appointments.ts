@@ -28,6 +28,7 @@ export async function getAppointmentDrafts(filter?: AppointmentFilter) {
       ...(q
         ? {
             OR: [
+              { title: { contains: q, mode: "insensitive" } },
               { location: { contains: q, mode: "insensitive" } },
               { notes: { contains: q, mode: "insensitive" } },
               {
@@ -102,10 +103,12 @@ export async function createAppointmentFromInquiry(input: {
   proposedDate?: Date | null;
   location?: string;
   notes?: string;
+  title?: string;
 }) {
   return prisma.appointmentDraft.create({
     data: {
       inquiryId: input.inquiryId,
+      title: input.title,
       proposedDate: input.proposedDate ?? null,
       location: input.location || "op locatie",
       notes: input.notes,
